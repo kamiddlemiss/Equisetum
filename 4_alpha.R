@@ -42,18 +42,19 @@ ggsave("alpha.png")
 
 
 ################################################################################
-
+# create boxplot with fungi and bacteria
 
 # create bacteria/fungi column 
-alphaDiv_df$Library <- "Fungi"
+alphaDiv_df$Library <- "Bacteria"
 
 # rename first dataframe to avoid writing over with second
-combined_alpha_df <- alphaDiv_df
+fungi <- alphaDiv_df
+fungi
 
 # use code above to generate other dataframe, add bacteria/fungi column
 
 # combine bacteria and fungi dataframes
-combined_alpha_df <- rbind(combined_alpha_df,alphaDiv_df)
+combined_alpha_df <- rbind(fungi,alphaDiv_df)
 
 # save dataframe
 write.csv(combined_alpha_df,"~/Desktop/R/alpha.txt")
@@ -64,3 +65,33 @@ ggplot(data = combined_alpha_df,
 ) +
   geom_boxplot()
 ggsave("alpha.png")
+
+################################################################################
+# test for significance
+
+# hard code in transect number
+Transect <- c(2,2,2,3,3,3,3,3,3,1,1,1,1,1,1,2,2,2)
+# convert transect numbers to categories
+Transect <- as.character(Transect)
+
+# add transect vector to dataframes
+fungi <- cbind(fungi, Transect)
+fungi
+
+bacteria <- cbind(alphaDiv_df, Transect)
+bacteria
+
+# separate by origin
+fungi_eq <- subset(fungi, Origin=="Equisetum root")
+fungi_gr <- subset(fungi, Origin=="Grass root")
+bacteria_eq <- subset(bacteria, Origin=="Equisetum root")
+bacteria_gr <- subset(bacteria, Origin=="Grass root")
+
+# perform Kruskal-Wallis tests for significance
+kruskal.test(combined$Shannon, combined$Library)
+
+# visualize with boxplots
+ggplot(data = bacteria_eq,
+       mapping = aes(x = Transect, y = Shannon)
+) +
+  geom_boxplot()
